@@ -33,14 +33,25 @@ search.error.invalid = Enter a POD reference in the format POD followed by 12 di
 search.change.hidden = Search
 search.hint = Enter a POD reference in the format POD followed by 12 digits
 
-ftaRegistration.title = Trader details
-ftaRegistration.heading = Trader details for {0}
-ftaRegistration.companyName = UK trader exporter company name
+ftaRegistration.title = Exporter details for {0}
+ftaRegistration.heading = Exporter details for {0}
+ftaRegistration.companyName = Exporter company name
 ftaRegistration.podNumber = POD Number
 ftaRegistration.status = Registration status
+ftaRegistration.active = Active
+ftaRegistration.inactive = Inactive
 ftaRegistration.activeFrom = Registration active from
 ftaRegistration.activeUntil = Registration active until
-ftaRegistration.history = Registration History
-ftaRegistration.validFrom = Registration active from
-ftaRegistration.validTo = Registration active until
+ftaRegistration.noEndDate = No end date
+ftaRegistration.history.heading = Registration History
+ftaRegistration.history.none = This exporter has no registration history
+ftaRegistration.searchAnother = Search for another POD number
 ftaRegistration.noMatch = No matching registration was found
+
+podNotFound.title = We could not find this POD number
+podNotFound.heading = We could not find this POD number
+podNotFound.line1 = We could not find a UK exporter registered with POD number {0}
+podNotFound.line2 = Check the POD number on the exporter’s original declaration and search again
+podNotFound.searchAgain = Search again
+
+site.manageEnrolments = Manage user enrolments
