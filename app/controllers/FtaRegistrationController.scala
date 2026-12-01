@@ -25,42 +25,20 @@ import viewmodels.FtaRegistrationViewModel
 import views.html.FtaRegistrationView
 
 class FtaRegistrationController @Inject() (
-  val controllerComponents: MessagesControllerComponents,
-  view: FtaRegistrationView,
-  verifyStatusService: VerifyStatusService
-) extends FrontendBaseController
-    with I18nSupport {
+                                            val controllerComponents: MessagesControllerComponents,
+                                            view: FtaRegistrationView,
+                                            verifyStatusService: VerifyStatusService
+                                          ) extends FrontendBaseController
+  with I18nSupport {
 
-  def onPageLoad(podReference: Option[String] = None): Action[AnyContent] = Action { implicit request =>
-    val searchedPod     = podReference.getOrElse(verifyStatusService.generateActivePodReference())
-    val response        = verifyStatusService.verifyStatus(searchedPod)
-    val validityPeriods = response.registrationValidityPeriods.map { period =>
-      viewmodels.RegistrationValidityPeriodViewModel(
-        status = userFacingStatus(period.status),
-        validFrom = period.validFrom,
-        validTo = period.validTo.getOrElse("Not specified")
-      )
+  def onPageLoad(pod: Option[String]): Action[AnyContent] = Action { implicit request =>
+    val details = pod.flatMap { podReference =>
+      FtaRegistrationViewModel.fromResponse(verifyStatusService.verifyStatus(podReference))
     }
 
-    val currentPeriod       = response.registrationValidityPeriods.lastOption
-    val registrationDetails = FtaRegistrationViewModel(
-      podNumber = searchedPod,
-      matchFound = response.matchFound,
-      noMatchReason = response.matchNotFoundReason,
-      companyName = response.exporterCompanyName,
-      status = response.currentRegistrationStatus.map(userFacingStatus),
-      activeFrom = currentPeriod.map(_.validFrom),
-      activeUntil = currentPeriod.flatMap(_.validTo),
-      validityPeriods = validityPeriods
-    )
-
-    Ok(view(registrationDetails))
+    details match {
+      case Some(exporter) => Ok(view(exporter, isSuperuser = false)) // TODO: real super user check
+      case None           => Redirect(routes.PodNotFoundController.onPageLoad(pod))
+    }
   }
-
-  private def userFacingStatus(status: String): String =
-    status match {
-      case "VALID"     => "Active"
-      case "NOT_VALID" => "Inactive"
-      case unexpected  => throw new IllegalArgumentException(s"Unsupported registration status: $unexpected")
-    }
 }

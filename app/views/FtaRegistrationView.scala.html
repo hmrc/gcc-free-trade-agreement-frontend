@@ -15,64 +15,75 @@
  *@
 
 @import viewmodels.FtaRegistrationViewModel
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.table.{Table, HeadCell, TableRow}
 
 @this(
     layout: templates.Layout,
     govukSummaryList: GovukSummaryList,
-    govukButton: GovukButton
+    govukTable: GovukTable
 )
 
-@(registrationDetails: FtaRegistrationViewModel)(implicit request: Request[_], messages: Messages)
+@(details: FtaRegistrationViewModel, isSuperuser: Boolean)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = titleNoForm(messages("ftaRegistration.title"))) {
-    <h1 class="govuk-heading-xl">@messages("ftaRegistration.heading", registrationDetails.podNumber)</h1>
-
-    @if(registrationDetails.matchFound) {
-        @govukSummaryList(SummaryListViewModel(
-            Seq(
+@summaryRows = @{
+    val base = Seq(
+        SummaryListRowViewModel(
+            KeyViewModel(Text(messages("ftaRegistration.companyName"))),
+            ValueViewModel(Text(details.companyName))
+            ),
+            SummaryListRowViewModel(
+                KeyViewModel(Text(messages("ftaRegistration.companyName"))),
+                ValueViewModel(Text(messages(
+                    if (details.isActive) "ftaRegistration.status.active" else "ftaRegistration.status.inactive"
+                )))
+            )
+        )
+        val dates = (details.activeFrom, details.activeUntil) match {
+            case (Some(from), Some(until)) => Seq(
                 SummaryListRowViewModel(
-                    KeyViewModel(Text(messages("ftaRegistration.companyName"))),
-                    ValueViewModel(Text(registrationDetails.companyName.getOrElse("")))
+                    KeyViewModel(Text(messages("ftaRegistration.activeFrom"))),
+                    ValueViewModel(Text(from))
                 ),
                 SummaryListRowViewModel(
-                    KeyViewModel(Text(messages("ftaRegistration.status"))),
-                    ValueViewModel(Text(registrationDetails.status.getOrElse("")))
+                    KeyViewModel(Text(messages("ftaRegistration.activeUntil"))),
+                    ValueViewModel(Text(until))
                 )
-            ) ++ (
-                if (registrationDetails.status.contains("Active")) Seq(
-                    SummaryListRowViewModel(
-                        KeyViewModel(Text(messages("ftaRegistration.activeFrom"))),
-                        ValueViewModel(Text(registrationDetails.activeFrom.getOrElse("")))
-                    ),
-                    SummaryListRowViewModel(
-                        KeyViewModel(Text(messages("ftaRegistration.activeUntil"))),
-                        ValueViewModel(Text(registrationDetails.activeUntil.getOrElse("Not specified")))
-                    )
-                ) else Seq.empty
             )
-        ))
+            case _ => Seq.empty
+        }
+        base ++ dates
+}
 
-        <h2 class="govuk-heading-m">@messages("ftaRegistration.history")</h2>
-        <table class="govuk-table">
-            <thead class="govuk-table__head">
-                <tr class="govuk-table__row">
-                    <th scope="col" class="govuk-table__header">@messages("ftaRegistration.validFrom")</th>
-                    <th scope="col" class="govuk-table__header">@messages("ftaRegistration.validTo")</th>
-                </tr>
-            </thead>
-            <tbody class="govuk-table__body">
-                @registrationDetails.validityPeriods.map { period =>
-                    <tr class="govuk-table__row">
-                        <td class="govuk-table__cell">@period.validFrom</td>
-                        <td class="govuk-table__cell">@period.validTo</td>
-                    </tr>
+@layout(pageTitle = titleNoForm(messages("ftaRegistration.title", details.podNumber))) {
+    <h1 class="govuk-heading-xl">@messages("ftaRegistration.heading", details.podNumber)</h1>
+
+        @govukSummaryList(SummaryListViewModel(summaryRows))
+
+        <h2 class="govuk-heading-m">@messages("ftaRegistration.history.heading")</h2>
+
+        @if(details.history.nonEmpty) {
+            @govukTable(Table(
+                head = Some(Seq(
+                    HeadCell(content = Text(messages("ftaRegistration.activeFrom"))),
+                    HeadCell(content = Text(messages("ftaRegistration.activeUntil")))
+                )),
+                rows = details.history.map { row =>
+                    Seq(
+                        TableRow(content = Text(row.activeFrom)),
+                        TableRow(content = Text(row.activeUntil))
+                    )
                 }
-            </tbody>
-        </table>
+            ))
     } else {
-        <p class="govuk-body">@registrationDetails.noMatchReason.getOrElse(messages("ftaRegistration.noMatch"))</p>
-        <p class="govuk-body">@messages("ftaRegistration.podNumber"): @registrationDetails.podNumber</p>
+        <p class="govuk-body">@messages("ftaRegistration.history.none")</p>
+        <p class="govuk-body">
+            <a class="govuk-link" href="@routes.SearchController.onPageLoad()">@messages("ftaRegistration.searchAnother")</a>
+        </p>
     }
 
-    @govukButton(ButtonViewModel(Text(messages("site.continue"))).asLink(routes.IndexController.onPageLoad().url))
+    @if(isSuperuser) {
+        <div class="govuk-inset-text">
+            <a class="govuk-link" href="#">@messages("site.manageEnrolments")</a>
+        </div>
+    }
 }

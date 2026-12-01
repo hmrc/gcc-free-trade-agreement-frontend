@@ -58,21 +58,21 @@ object FtaRegistrationViewModel {
         val validPeriods = response.registrationValidityPeriods
           .collect { case RegistrationValidityPeriod("VALID", from, to) => (from, to) }
           .sortBy(_._1)
-        
+
         val isActive = response.currentRegistrationStatus.contains("VALID")
-        
+
         val (current, past) =
           if (isActive) (validPeriods.lastOption, validPeriods.dropRight(1))
           else (None, validPeriods)
-          
-          FtaRegistrationViewModel(
-            podNumber   = pod,
-            companyName = company,
-            isActive    = isActive,
-            activeFrom  = current.map { case (from, _) => formatStart(from) },
-            activeUntil = current.map {case (_, to) => formatEnd(to) },
-            history     = past.map {case (from, to) => RegistrationHistoryRow(formatStart(from), formatEnd(to)) }
-          )
+
+        FtaRegistrationViewModel(
+          podNumber = pod,
+          companyName = company,
+          isActive = isActive,
+          activeFrom = current.map { case (from, _) => formatStart(from) },
+          activeUntil = current.map { case (_, to) => formatEnd(to) },
+          history = past.map { case (from, to) => RegistrationHistoryRow(formatStart(from), formatEnd(to)) }
+        )
       }
     }
 }
