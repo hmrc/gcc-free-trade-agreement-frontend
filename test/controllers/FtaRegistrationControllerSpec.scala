@@ -100,5 +100,13 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
 
       content must not include msg("site.manageEnrolments")
     }
+
+    "must show the search for another POD number link under the history table" in {
+      val pod = service.generateActivePodReference()
+      val content = contentAsString(page(Some(pod)))
+
+      content must include(msg("ftaRegistration.searchAnother"))
+      content must include(s"""href="${routes.SearchController.onPageLoad().url}"""")
+    }
   }
 }

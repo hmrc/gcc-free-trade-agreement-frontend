@@ -37,7 +37,7 @@ class FtaRegistrationController @Inject() (
     }
 
     details match {
-      case Some(exporter) => Ok(view(exporter, isSuperuser = false)) // TODO: real super user check
+      case Some(exporter) => Ok(view(exporter, isSuperuser = false))
       case None           => Redirect(routes.PodNotFoundController.onPageLoad(pod))
     }
   }

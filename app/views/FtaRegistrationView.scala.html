@@ -76,10 +76,10 @@
             ))
     } else {
         <p class="govuk-body">@messages("ftaRegistration.history.none")</p>
-        <p class="govuk-body">
-            <a class="govuk-link" href="@routes.SearchController.onPageLoad()">@messages("ftaRegistration.searchAnother")</a>
-        </p>
     }
+    <p class="govuk-body">
+        <a class="govuk-link" href="@routes.SearchController.onPageLoad()">@messages("ftaRegistration.searchAnother")</a>
+    </p>
 
     @if(isSuperuser) {
         <div class="govuk-inset-text">
