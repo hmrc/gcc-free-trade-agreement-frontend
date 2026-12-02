@@ -25,11 +25,11 @@ import viewmodels.FtaRegistrationViewModel
 import views.html.FtaRegistrationView
 
 class FtaRegistrationController @Inject() (
-                                            val controllerComponents: MessagesControllerComponents,
-                                            view: FtaRegistrationView,
-                                            verifyStatusService: VerifyStatusService
-                                          ) extends FrontendBaseController
-  with I18nSupport {
+  val controllerComponents: MessagesControllerComponents,
+  view: FtaRegistrationView,
+  verifyStatusService: VerifyStatusService
+) extends FrontendBaseController
+    with I18nSupport {
 
   def onPageLoad(pod: Option[String]): Action[AnyContent] = Action { implicit request =>
     val details = pod.flatMap { podReference =>

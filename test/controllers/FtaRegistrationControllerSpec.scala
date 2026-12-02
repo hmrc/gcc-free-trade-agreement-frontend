@@ -16,89 +16,89 @@
 
 package controllers
 
-import base.SpecBase
+import org.scalatest.freespec.AnyFreeSpec
+import org.scalatest.matchers.must.Matchers
+import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.i18n.{Lang, MessagesApi}
 import play.api.test.FakeRequest
+import play.api.test.Helpers.*
 import services.VerifyStatusService
-import play.api.test.Helpers._
 
-class FtaRegistrationControllerSpec extends SpecBase {
+class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPerSuite {
+
+  private lazy val service     = app.injector.instanceOf[VerifyStatusService]
+  private lazy val messagesApi = app.injector.instanceOf[MessagesApi]
+
+  private def msg(key: String, args: Any*): String = messagesApi(key, args*)(Lang.defaultLang)
+
+  private def page(pod: Option[String]) =
+    route(app, FakeRequest(GET, routes.FtaRegistrationController.onPageLoad(pod).url)).get
 
   "FtaRegistration Controller" - {
-    "must return OK and the correct view for a GET" in {
-
-      val application = applicationBuilder().build()
-
-      running(application) {
-        val verifyStatusService = application.injector.instanceOf[VerifyStatusService]
-        val podReference        = verifyStatusService.generateActivePodReference()
-        val request             = FakeRequest(GET, routes.FtaRegistrationController.onPageLoad(Some(podReference)).url)
-
-        val result = route(application, request).value
-
-        val content = contentAsString(result)
-
-        status(result) mustEqual OK
-        content must include("govuk-summary-list")
-        content must include(s"Trader details for $podReference")
-        content must include("Example Exporter Ltd")
-        content must include(podReference)
-        content must include("UK trader exporter company name")
-        content must include("Registration status")
-        content must include("Registration active from")
-        content must include("Registration active until")
-        content must include("Active")
-        content must include("Registration History")
-        content must include("2026-01-01")
-        content must include("2026-04-24")
-        content must include("2026-09-01")
-        content must include("Continue")
-        content must include(s"""href="${routes.IndexController.onPageLoad().url}"""")
-      }
+    "must be served at the exporter details URL" in {
+      routes.FtaRegistrationController.onPageLoad(None).url must endWith("/exporter-details")
     }
 
-    "must display the searched POD and inactive status for a previously registered trader" in {
-      val application = applicationBuilder().build()
+    "must show an active exporter with registration history" in {
+      val pod     = service.generateActivePodReference()
+      val result  = page(Some(pod))
+      val content = contentAsString(result)
 
-      running(application) {
-        val verifyStatusService = application.injector.instanceOf[VerifyStatusService]
-        val podReference        = verifyStatusService.generateInactivePodReference()
-        val request             = FakeRequest(
-          GET,
-          routes.FtaRegistrationController.onPageLoad(Some(podReference)).url
-        )
-        val result              = route(application, request).value
-        val content             = contentAsString(result)
-
-        status(result) mustEqual OK
-        content must include("Formerly Registered Example Exporter Ltd")
-        content must include(podReference)
-        content must include("Inactive")
-
-        val summaryListStart = content.indexOf("<dl class=\"govuk-summary-list\">")
-        val summaryListEnd   = content.indexOf("</dl>", summaryListStart) + "</dl>".length
-        val summaryList      = content.substring(summaryListStart, summaryListEnd)
-
-        summaryList must not include "Registration active from"
-        summaryList must not include "Registration active until"
-        content     must include("2024-01-01")
-        content     must include("2025-04-01")
-      }
+      status(result) mustEqual OK
+      content must include(msg("ftaRegistration.heading", pod))
+      content must include(msg("ftaRegistration.status.active"))
+      content must include(msg("ftaRegistration.history.heading"))
+      content must include("1 September 2026")
+      content must include("24 April 2026")
+      content must not include msg("ftaRegistration.history.none")
     }
 
-    "must display a no-match response for an unknown POD" in {
-      val application = applicationBuilder().build()
+    "must show an inactive exporter with only two summary rows" in {
+      val pod     = service.generateInactivePodReference()
+      val result  = page(Some(pod))
+      val content = contentAsString(result)
 
-      running(application) {
-        val verifyStatusService = application.injector.instanceOf[VerifyStatusService]
-        val searchedPod         = verifyStatusService.generatePodReference("333333")
-        val request             = FakeRequest(GET, routes.FtaRegistrationController.onPageLoad(Some(searchedPod)).url)
-        val result              = route(application, request).value
-        val content             = contentAsString(result)
+      status(result) mustEqual OK
+      content must include(msg("ftaRegistration.status.inactive"))
+      "govuk-summary-list__key".r.findAllIn(content).length mustEqual 2
+      content must include("31 March 2025")
+    }
 
-        status(result) mustEqual OK
-        content must include(searchedPod)
-        content must include("No authorisation was found")
-      }
+    "must show an active exporter with no registration history" in {
+      val pod     = service.generateActiveNoHistoryPodReference()
+      val content = contentAsString(page(Some(pod)))
+
+      content must include(msg("ftaRegistration.history.none"))
+      content must include(msg("ftaRegistration.searchAnother"))
+      content must include(s"""href="${routes.SearchController.onPageLoad().url}""")
+    }
+
+    "must put the POD number in the page title" in {
+      val pod     = service.generateActivePodReference()
+      val content = contentAsString(page(Some(pod)))
+
+      content must include regex ("(?s)<title[^>]*>\\s*" + msg("ftaRegistration.title", pod))
+    }
+
+    "must redirect to the not found page for an unknown POD number" in {
+      val pod    = "POD123456789012"
+      val result = page(Some(pod))
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result) mustEqual Some(routes.PodNotFoundController.onPageLoad(Some(pod)).url)
+    }
+
+    "must redirect to the not found page when no POD number is given" in {
+      val result = page(None)
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result) mustEqual Some(routes.PodNotFoundController.onPageLoad(None).url)
+    }
+
+    "must not show the Manage users link to a normal user" in {
+      val content = contentAsString(page(Some(service.generateActivePodReference())))
+
+      content must not include msg("site.manageEnrolments")
     }
   }
 }

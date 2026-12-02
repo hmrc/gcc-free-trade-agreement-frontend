@@ -25,11 +25,10 @@ import views.html.PodNotFoundView
 class PodNotFoundController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: PodNotFoundView
-                                      ) extends FrontendBaseController
-with I18nSupport {
+) extends FrontendBaseController
+    with I18nSupport {
 
   def onPageLoad(pod: Option[String]): Action[AnyContent] = Action { implicit request =>
     Ok(view(pod.getOrElse(""), isSuperuser = false))
   }
 }
-
