@@ -221,7 +221,7 @@ class MappingsSpec extends AnyFreeSpec with Matchers with OptionValues with Mapp
 
     "LocalDateFormatter must report errors" in {
       implicit val messages: Messages = stubMessages()
-      val formatter = new LocalDateFormatter("invalid", "all", "two", "required")
+      val formatter                   = new LocalDateFormatter("invalid", "all", "two", "required")
 
       formatter.bind("value", Map.empty) mustBe Left(List(FormError("value", "all")))
       formatter.unbind("value", LocalDate.of(2026, 1, 1)) mustEqual
