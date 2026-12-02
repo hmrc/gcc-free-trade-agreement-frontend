@@ -17,17 +17,33 @@
 package controllers
 
 import base.SpecBase
+import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers._
+import uk.gov.hmrc.auth.core.AuthConnector
+import uk.gov.hmrc.auth.core.authorise.Predicate
+import uk.gov.hmrc.auth.core.retrieve.Retrieval
+import uk.gov.hmrc.http.HeaderCarrier
 import views.html.IndexView
 
+import scala.concurrent.{ExecutionContext, Future}
+
 class IndexControllerSpec extends SpecBase {
+
+  private object AuthorisedAuthConnector extends AuthConnector {
+    override def authorise[A](predicate: Predicate, retrieval: Retrieval[A])(implicit
+      hc: HeaderCarrier,
+      ec: ExecutionContext
+    ): Future[A] = Future.successful(().asInstanceOf[A])
+  }
 
   "Index Controller" - {
 
     "must return OK and the correct view for a GET" in {
 
-      val application = applicationBuilder().build()
+      val application = applicationBuilder()
+        .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+        .build()
 
       running(application) {
         val request = FakeRequest(GET, routes.IndexController.onPageLoad().url)
