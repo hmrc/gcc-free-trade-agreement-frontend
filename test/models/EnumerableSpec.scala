@@ -57,6 +57,25 @@ class EnumerableSpec extends AnyFreeSpec with Matchers with EitherValues with Op
         JsPath -> Seq(JsonValidationError("error.invalid"))
       )
     }
+
+    Seq[JsValue](JsNumber(1), JsBoolean(true), JsNull, Json.arr("Bar"), Json.obj("value" -> "Bar")).foreach { json =>
+      s"must fail to bind for non-string JSON: $json" in {
+        Json.fromJson[Foo](json).asEither.left.value must contain(
+          JsPath -> Seq(JsonValidationError("error.invalid"))
+        )
+      }
+    }
+  }
+
+  ".apply" - {
+
+    "must return the entry for a known name" in {
+      Enumerable("a" -> 1, "b" -> 2).withName("b").value mustEqual 2
+    }
+
+    "must return None for an unknown name" in {
+      Enumerable("a" -> 1).withName("z") mustBe None
+    }
   }
 
   ".writes" - {

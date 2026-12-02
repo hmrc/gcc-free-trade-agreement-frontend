@@ -87,6 +87,37 @@ class ConstraintsSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyC
     }
   }
 
+  "inRange" - {
+
+    "must return Valid for a number within the range" in {
+      inRange(1, 10, "error.range").apply(5) mustEqual Valid
+    }
+
+    "must return Valid for a number on the range boundaries" in {
+      inRange(1, 10, "error.range").apply(1) mustEqual Valid
+      inRange(1, 10, "error.range").apply(10) mustEqual Valid
+    }
+
+    "must return Invalid for a number below the range" in {
+      inRange(1, 10, "error.range").apply(0) mustEqual Invalid("error.range", 1, 10)
+    }
+
+    "must return Invalid for a number above the range" in {
+      inRange(1, 10, "error.range").apply(11) mustEqual Invalid("error.range", 1, 10)
+    }
+  }
+
+  "nonEmptySet" - {
+
+    "must return Valid for a non-empty set" in {
+      nonEmptySet("error.empty").apply(Set(1)) mustEqual Valid
+    }
+
+    "must return Invalid for an empty set" in {
+      nonEmptySet("error.empty").apply(Set.empty) mustEqual Invalid("error.empty")
+    }
+  }
+
   "regexp" - {
 
     "must return Valid for an input that matches the expression" in {
