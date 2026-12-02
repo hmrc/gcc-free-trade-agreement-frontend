@@ -20,7 +20,11 @@ import org.scalatest.OptionValues
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import play.api.data.{Form, FormError}
+import play.api.i18n.Messages
+import play.api.test.Helpers.stubMessages
 import models.Enumerable
+
+import java.time.LocalDate
 
 object MappingsSpec {
 
@@ -140,6 +144,16 @@ class MappingsSpec extends AnyFreeSpec with Matchers with OptionValues with Mapp
       result.errors must contain(FormError("value", "error.required"))
     }
 
+    "must not bind a decimal" in {
+      val result = testForm.bind(Map("value" -> "1.5"))
+      result.errors must contain(FormError("value", "error.wholeNumber"))
+    }
+
+    "must not bind a non-numeric value" in {
+      val result = testForm.bind(Map("value" -> "abc"))
+      result.errors must contain(FormError("value", "error.nonNumeric"))
+    }
+
     "must unbind a valid value" in {
       val result = testForm.fill(123)
       result.apply("value").value.value mustEqual "123"
@@ -165,6 +179,53 @@ class MappingsSpec extends AnyFreeSpec with Matchers with OptionValues with Mapp
     "must not bind an empty map" in {
       val result = testForm.bind(Map.empty[String, String])
       result.errors must contain(FormError("value", "error.required"))
+    }
+
+    "must unbind a valid option" in {
+      val result = testForm.fill(Baz)
+      result.apply("value").value.value mustEqual "Baz"
+    }
+  }
+
+  "formatters" - {
+
+    "stringFormatter must report errors" in {
+      stringFormatter("error.key").bind("value", Map.empty) mustBe Left(Seq(FormError("value", "error.key")))
+    }
+
+    "booleanFormatter must report errors" in {
+      booleanFormatter("error.required", "error.boolean").bind("value", Map("value" -> "x")) mustBe
+        Left(Seq(FormError("value", "error.boolean")))
+    }
+
+    "intFormatter must report errors" in {
+      intFormatter("error.required", "error.wholeNumber", "error.nonNumeric")
+        .bind("value", Map("value" -> "x")) mustBe
+        Left(Seq(FormError("value", "error.nonNumeric")))
+    }
+
+    "enumerableFormatter must report errors" in {
+      enumerableFormatter[Foo]("error.required", "error.invalid").bind("value", Map("value" -> "x")) mustBe
+        Left(Seq(FormError("value", "error.invalid")))
+    }
+
+    "currencyFormatter must report errors" in {
+      currencyFormatter("error.required", "error.invalidNumeric", "error.nonNumeric")
+        .bind("value", Map("value" -> "x")) mustBe Left(Seq(FormError("value", "error.nonNumeric")))
+    }
+
+    "currencyFormatter must report a non-numeric error" in {
+      currencyFormatter("error.required", "error.invalidNumeric", "error.nonNumeric")
+        .bind("value", Map("value" -> "£")) mustBe Left(Seq(FormError("value", "error.nonNumeric")))
+    }
+
+    "LocalDateFormatter must report errors" in {
+      implicit val messages: Messages = stubMessages()
+      val formatter = new LocalDateFormatter("invalid", "all", "two", "required")
+
+      formatter.bind("value", Map.empty) mustBe Left(List(FormError("value", "all")))
+      formatter.unbind("value", LocalDate.of(2026, 1, 1)) mustEqual
+        Map("value.day" -> "1", "value.month" -> "1", "value.year" -> "2026")
     }
   }
 
