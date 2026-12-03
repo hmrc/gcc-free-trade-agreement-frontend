@@ -29,7 +29,10 @@ class IndexController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: IndexView,
   val authConnector: AuthConnector
-)(implicit ec: ExecutionContext) extends FrontendBaseController with AuthorisedFunctions with I18nSupport {
+)(implicit ec: ExecutionContext)
+    extends FrontendBaseController
+    with AuthorisedFunctions
+    with I18nSupport {
 
   def onPageLoad(): Action[AnyContent] = Action.async { implicit request =>
     authorised() {

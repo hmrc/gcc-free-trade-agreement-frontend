@@ -20,28 +20,40 @@ import forms.SearchFormProvider
 import javax.inject.Inject
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import uk.gov.hmrc.auth.core.{AuthConnector, AuthorisedFunctions}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import views.html.SearchView
+
+import scala.concurrent.{ExecutionContext, Future}
 
 class SearchController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   formProvider: SearchFormProvider,
-  view: SearchView
-) extends FrontendBaseController
+  view: SearchView,
+  val authConnector: AuthConnector
+)(implicit ec: ExecutionContext)
+    extends FrontendBaseController
+    with AuthorisedFunctions
     with I18nSupport {
 
   private val form = formProvider()
 
-  def onPageLoad(): Action[AnyContent] = Action { implicit request =>
-    Ok(view(form, None))
+  def onPageLoad(): Action[AnyContent] = Action.async { implicit request =>
+    authorised() {
+      Future.successful(Ok(view(form, None)))
+    }
   }
 
-  def onSubmit(): Action[AnyContent] = Action { implicit request =>
-    form
-      .bindFromRequest()
-      .fold(
-        formWithErrors => BadRequest(view(formWithErrors, None)),
-        podReference => Redirect(routes.FtaRegistrationController.onPageLoad(Some(podReference)))
+  def onSubmit(): Action[AnyContent] = Action.async { implicit request =>
+    authorised() {
+      Future.successful(
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => BadRequest(view(formWithErrors, None)),
+            podReference => Redirect(routes.FtaRegistrationController.onPageLoad(Some(podReference)))
+          )
       )
+    }
   }
 }

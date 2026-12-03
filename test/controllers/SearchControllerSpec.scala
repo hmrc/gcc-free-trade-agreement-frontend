@@ -16,15 +16,25 @@
 
 package controllers
 
+import base.AuthorisedAuthConnector
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.Application
 import play.api.i18n.{Lang, MessagesApi}
+import play.api.inject.bind
+import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.VerifyStatusService
+import uk.gov.hmrc.auth.core.AuthConnector
 
 class SearchControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPerSuite {
+
+  override def fakeApplication(): Application =
+    new GuiceApplicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+      .build()
 
   private val url = routes.SearchController.onPageLoad().url
 

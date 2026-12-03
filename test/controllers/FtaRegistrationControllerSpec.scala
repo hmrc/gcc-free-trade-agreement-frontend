@@ -16,17 +16,21 @@
 
 package controllers
 
-import base.SpecBase
+import base.{AuthorisedAuthConnector, SpecBase}
+import play.api.inject.bind
 import play.api.test.FakeRequest
 import services.VerifyStatusService
 import play.api.test.Helpers._
+import uk.gov.hmrc.auth.core.AuthConnector
 
 class FtaRegistrationControllerSpec extends SpecBase {
 
   "FtaRegistration Controller" - {
     "must return OK and the correct view for a GET" in {
 
-      val application = applicationBuilder().build()
+      val application = applicationBuilder()
+        .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+        .build()
 
       running(application) {
         val verifyStatusService = application.injector.instanceOf[VerifyStatusService]
@@ -57,7 +61,9 @@ class FtaRegistrationControllerSpec extends SpecBase {
     }
 
     "must display the searched POD and inactive status for a previously registered trader" in {
-      val application = applicationBuilder().build()
+      val application = applicationBuilder()
+        .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+        .build()
 
       running(application) {
         val verifyStatusService = application.injector.instanceOf[VerifyStatusService]
@@ -86,7 +92,9 @@ class FtaRegistrationControllerSpec extends SpecBase {
     }
 
     "must display a no-match response for an unknown POD" in {
-      val application = applicationBuilder().build()
+      val application = applicationBuilder()
+        .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+        .build()
 
       running(application) {
         val verifyStatusService = application.injector.instanceOf[VerifyStatusService]
