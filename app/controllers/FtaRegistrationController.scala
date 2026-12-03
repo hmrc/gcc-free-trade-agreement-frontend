@@ -16,22 +16,35 @@
 
 package controllers
 
+import config.FrontendAppConfig
+import controllers.auth.AuthorisedController
 import javax.inject.Inject
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.VerifyStatusService
-import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import uk.gov.hmrc.auth.core.AuthConnector
 import viewmodels.FtaRegistrationViewModel
 import views.html.FtaRegistrationView
+
+import scala.concurrent.{ExecutionContext, Future}
 
 class FtaRegistrationController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: FtaRegistrationView,
-  verifyStatusService: VerifyStatusService
-) extends FrontendBaseController
+  verifyStatusService: VerifyStatusService,
+  val authConnector: AuthConnector,
+  val appConfig: FrontendAppConfig
+)(implicit ec: ExecutionContext)
+    extends AuthorisedController
     with I18nSupport {
 
-  def onPageLoad(podReference: Option[String] = None): Action[AnyContent] = Action { implicit request =>
+  def onPageLoad(podReference: Option[String] = None): Action[AnyContent] = Action.async { implicit request =>
+    withAuth {
+      Future.successful(Ok(view(registrationDetails(podReference))))
+    }
+  }
+
+  private def registrationDetails(podReference: Option[String]): FtaRegistrationViewModel = {
     val searchedPod     = podReference.getOrElse(verifyStatusService.generateActivePodReference())
     val response        = verifyStatusService.verifyStatus(searchedPod)
     val validityPeriods = response.registrationValidityPeriods.map { period =>
@@ -42,8 +55,8 @@ class FtaRegistrationController @Inject() (
       )
     }
 
-    val currentPeriod       = response.registrationValidityPeriods.lastOption
-    val registrationDetails = FtaRegistrationViewModel(
+    val currentPeriod = response.registrationValidityPeriods.lastOption
+    FtaRegistrationViewModel(
       podNumber = searchedPod,
       matchFound = response.matchFound,
       noMatchReason = response.matchNotFoundReason,
@@ -53,8 +66,6 @@ class FtaRegistrationController @Inject() (
       activeUntil = currentPeriod.flatMap(_.validTo),
       validityPeriods = validityPeriods
     )
-
-    Ok(view(registrationDetails))
   }
 
   private def userFacingStatus(status: String): String =
