@@ -102,7 +102,7 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
     }
 
     "must show the search for another POD number link under the history table" in {
-      val pod = service.generateActivePodReference()
+      val pod     = service.generateActivePodReference()
       val content = contentAsString(page(Some(pod)))
 
       content must include(msg("ftaRegistration.searchAnother"))
