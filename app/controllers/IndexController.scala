@@ -16,11 +16,12 @@
 
 package controllers
 
+import config.FrontendAppConfig
+import controllers.auth.AuthorisedController
 import javax.inject.Inject
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.auth.core.{AuthConnector, AuthorisedFunctions}
-import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import uk.gov.hmrc.auth.core.AuthConnector
 import views.html.IndexView
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -28,14 +29,14 @@ import scala.concurrent.{ExecutionContext, Future}
 class IndexController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: IndexView,
-  val authConnector: AuthConnector
+  val authConnector: AuthConnector,
+  val appConfig: FrontendAppConfig
 )(implicit ec: ExecutionContext)
-    extends FrontendBaseController
-    with AuthorisedFunctions
+    extends AuthorisedController
     with I18nSupport {
 
   def onPageLoad(): Action[AnyContent] = Action.async { implicit request =>
-    authorised() {
+    withAuth {
       Future.successful(Ok(view()))
     }
   }

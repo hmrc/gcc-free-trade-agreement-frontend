@@ -16,7 +16,8 @@
 
 package controllers
 
-import base.{AuthorisedAuthConnector, SpecBase}
+import base.{AuthorisedAuthConnector, LoginRedirect, SpecBase, UnauthorisedAuthConnector}
+import config.FrontendAppConfig
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import services.VerifyStatusService
@@ -107,6 +108,24 @@ class FtaRegistrationControllerSpec extends SpecBase {
         content must include(searchedPod)
         content must include("No authorisation was found")
       }
+    }
+  }
+
+  "must redirect to sign in, preserving the searched POD, when there is no active session" in {
+    val application = applicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(UnauthorisedAuthConnector))
+      .build()
+
+    running(application) {
+      val verifyStatusService = application.injector.instanceOf[VerifyStatusService]
+      val appConfig           = application.injector.instanceOf[FrontendAppConfig]
+      val podReference        = verifyStatusService.generateActivePodReference()
+      val request             = FakeRequest(GET, routes.FtaRegistrationController.onPageLoad(Some(podReference)).url)
+      val result              = route(application, request).value
+
+      status(result) mustEqual SEE_OTHER
+      request.uri must include(s"podReference=$podReference")
+      redirectLocation(result).value mustEqual LoginRedirect.expectedUrl(appConfig, request.uri)
     }
   }
 }

@@ -17,11 +17,12 @@
 package controllers
 
 import forms.SearchFormProvider
+import config.FrontendAppConfig
+import controllers.auth.AuthorisedController
 import javax.inject.Inject
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.auth.core.{AuthConnector, AuthorisedFunctions}
-import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import uk.gov.hmrc.auth.core.AuthConnector
 import views.html.SearchView
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -30,22 +31,22 @@ class SearchController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   formProvider: SearchFormProvider,
   view: SearchView,
-  val authConnector: AuthConnector
+  val authConnector: AuthConnector,
+  val appConfig: FrontendAppConfig
 )(implicit ec: ExecutionContext)
-    extends FrontendBaseController
-    with AuthorisedFunctions
+    extends AuthorisedController
     with I18nSupport {
 
   private val form = formProvider()
 
   def onPageLoad(): Action[AnyContent] = Action.async { implicit request =>
-    authorised() {
+    withAuth {
       Future.successful(Ok(view(form, None)))
     }
   }
 
   def onSubmit(): Action[AnyContent] = Action.async { implicit request =>
-    authorised() {
+    withAuth {
       Future.successful(
         form
           .bindFromRequest()

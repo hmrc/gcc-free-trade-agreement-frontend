@@ -16,7 +16,8 @@
 
 package controllers
 
-import base.{AuthorisedAuthConnector, SpecBase}
+import base.{AuthorisedAuthConnector, LoginRedirect, SpecBase, UnauthorisedAuthConnector}
+import config.FrontendAppConfig
 import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers._
@@ -44,6 +45,24 @@ class IndexControllerSpec extends SpecBase {
 
         contentAsString(result) mustEqual view()(request, messages(application)).toString
       }
+    }
+  }
+
+  "must redirect to sign in when there is no active session" in {
+
+    val application = applicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(UnauthorisedAuthConnector))
+      .build()
+
+    running(application) {
+      val request = FakeRequest(GET, routes.IndexController.onPageLoad().url)
+
+      val result = route(application, request).value
+
+      val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual LoginRedirect.expectedUrl(appConfig, request.uri)
     }
   }
 }
