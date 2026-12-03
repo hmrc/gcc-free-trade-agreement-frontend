@@ -24,8 +24,9 @@ import scala.util.Random
 @Singleton
 class VerifyStatusService @Inject() () {
 
-  private val activePodPrefix   = "111111"
-  private val inactivePodPrefix = "222222"
+  private val activePodPrefix          = "111111"
+  private val inactivePodPrefix        = "222222"
+  private val activeNoHistoryPodPrefix = "333333"
 
   def generatePodReference(prefix: String = "000000"): String = {
     val suffix = f"${Random.nextInt(1000000)}%06d"
@@ -35,6 +36,8 @@ class VerifyStatusService @Inject() () {
   def generateActivePodReference(): String = generatePodReference(activePodPrefix)
 
   def generateInactivePodReference(): String = generatePodReference(inactivePodPrefix)
+
+  def generateActiveNoHistoryPodReference(): String = generatePodReference(activeNoHistoryPodPrefix)
 
   def verifyStatus(podReference: String): VerifyStatusResponse =
     podReference match {
@@ -60,6 +63,17 @@ class VerifyStatusService @Inject() () {
           registrationValidityPeriods = Seq(
             RegistrationValidityPeriod("VALID", "2024-01-01", Some("2025-03-31")),
             RegistrationValidityPeriod("NOT_VALID", "2025-04-01", Some("9999-12-31"))
+          )
+        )
+
+      case pod if pod.startsWith(s"POD$activeNoHistoryPodPrefix") =>
+        VerifyStatusResponse(
+          matchFound = true,
+          exporterCompanyName = Some("Single Period Example Exporter Ltd"),
+          podReference = Some(pod),
+          currentRegistrationStatus = Some("VALID"),
+          registrationValidityPeriods = Seq(
+            RegistrationValidityPeriod("VALID", "2026-01-01", Some("9999-12-31"))
           )
         )
 
