@@ -28,8 +28,12 @@ class PodNotFoundControllerSpec extends AnyFreeSpec with Matchers with GuiceOneA
   private lazy val messagesApi                     = app.injector.instanceOf[MessagesApi]
   private def msg(key: String, args: Any*): String = messagesApi(key, args*)(Lang.defaultLang)
 
-  private val pod  = "POD123456789012"
-  private def page = route(app, FakeRequest(GET, routes.PodNotFoundController.onPageLoad(Some(pod)).url)).get
+  private val pod = "POD123456789012"
+
+  private def pageFor(podNumber: String) =
+    route(app, FakeRequest(GET, routes.PodNotFoundController.onPageLoad(Some(podNumber)).url)).get
+
+  private def page = pageFor(pod)
 
   "PodNotFound Controller" - {
     "must return OK and show the heading, the POD number and the guidance" in {
@@ -37,7 +41,7 @@ class PodNotFoundControllerSpec extends AnyFreeSpec with Matchers with GuiceOneA
 
       status(page) mustEqual OK
       content must include(msg("podNotFound.heading"))
-      content must include(msg("podNotFound.line1", pod))
+      content must include(pod)
       content must include(msg("podNotFound.line2"))
     }
 
@@ -48,8 +52,20 @@ class PodNotFoundControllerSpec extends AnyFreeSpec with Matchers with GuiceOneA
       content must include(s"""href="${routes.SearchController.onPageLoad().url}"""")
     }
 
-    "must not show the Manager users link to a normal user" in {
+    "must not show the Manage users link to a normal user" in {
       contentAsString(page) must not include msg("site.manageEnrolments")
+    }
+
+    "must show the POD number in bold within the sentence, ending with a full stop" in {
+      val content = contentAsString(pageFor("POD123456789123"))
+
+      content must include("""<span class="govuk-!-font-weight-bold">POD123456789123</span>.""")
+    }
+
+    "must escape a malicious POD value" in {
+      val content = contentAsString(pageFor("<script>"))
+
+      content must not include "<script>"
     }
   }
 }

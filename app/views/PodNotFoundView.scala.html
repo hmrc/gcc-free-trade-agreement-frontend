@@ -24,7 +24,7 @@ layout: templates.Layout
 
 <h1 class="govuk-heading-xl">@messages("podNotFound.heading")</h1>
 
-<p class="govuk-body">@messages("podNotFound.line1", podNumber)</p>
+<p class="govuk-body">@Html(messages("podNotFound.line1", s"""<span class="govuk-!-font-weight-bold">${HtmlFormat.escape(podNumber).body}</span>"""))</p>
 <p class="govuk-body">@messages("podNotFound.line2")</p>
 
 <p class="govuk-body">

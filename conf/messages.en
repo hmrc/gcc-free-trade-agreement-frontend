@@ -38,8 +38,8 @@ ftaRegistration.heading = Exporter details for {0}
 ftaRegistration.companyName = Exporter company name
 ftaRegistration.podNumber = POD Number
 ftaRegistration.status = Registration status
-ftaRegistration.active = Active
-ftaRegistration.inactive = Inactive
+ftaRegistration.status.active = Active
+ftaRegistration.status.inactive = Inactive
 ftaRegistration.activeFrom = Registration active from
 ftaRegistration.activeUntil = Registration active until
 ftaRegistration.noEndDate = No end date
@@ -50,8 +50,8 @@ ftaRegistration.noMatch = No matching registration was found
 
 podNotFound.title = We could not find this POD number
 podNotFound.heading = We could not find this POD number
-podNotFound.line1 = We could not find a UK exporter registered with POD number {0}
-podNotFound.line2 = Check the POD number on the exporter’s origin declaration and search again
+podNotFound.line1 = We could not find a UK exporter registered with POD number {0}.
+podNotFound.line2 = Check the POD number on the exporter’s origin declaration and search again.
 podNotFound.searchAgain = Search again
 
 site.manageEnrolments = Manage user enrolments

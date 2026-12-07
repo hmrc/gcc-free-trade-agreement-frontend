@@ -108,5 +108,36 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
       content must include(msg("ftaRegistration.searchAnother"))
       content must include(s"""href="${routes.SearchController.onPageLoad().url}"""")
     }
+    
+    "must not show raw message keys on the page" in {
+      val content = contentAsString(page(Some(service.generateActivePodReference())))
+      
+      content must not include "ftaRegistration."
+    }
+
+    "must not show raw message keys on the inactive page" in {
+      val result = page(Some(service.generateInactivePodReference()))
+      val content = contentAsString(result)
+
+      status(result) mustEqual OK
+      content must include(msg("ftaRegistration.status.inactive"))
+      content must not include "ftaRegistration."
+    }
+
+    "must show the company name label only once" in {
+      val content = contentAsString(page(Some(service.generateActivePodReference())))
+      val label = msg("ftaRegistration.companyName")
+
+      content must include(label)
+      content.split(label, -1).length - 1 mustEqual 1
+    }
+
+    "must show the company name label only once for an inactive exporter" in {
+      val content = contentAsString(page(Some(service.generateInactivePodReference())))
+      val label = msg("ftaRegistration.companyName")
+
+      content must include(label)
+      content.split(label, -1).length - 1 mustEqual 1
+    }
   }
 }
