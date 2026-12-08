@@ -16,20 +16,30 @@
 
 package controllers
 
-import org.scalatest.OptionValues.convertOptionToValuable
+import base.{AuthorisedAuthConnector, LoginRedirect, UnauthorisedAuthConnector}
+import config.FrontendAppConfig
+import forms.SearchFormProvider
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.Application
 import play.api.i18n.{Lang, MessagesApi}
+import play.api.inject.bind
+import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.VerifyStatusService
-import forms.SearchFormProvider
+import uk.gov.hmrc.auth.core.AuthConnector
 import views.html.SearchView
 
 class SearchControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPerSuite {
 
-  private val url = "/gcc-free-trade-agreement-frontend/search-pod-number"
+  override def fakeApplication(): Application =
+    new GuiceApplicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+      .build()
+
+  private val url = routes.SearchController.onPageLoad().url
 
   "Search Controller" - {
     "must return OK for a GET" in {
@@ -118,6 +128,7 @@ class SearchControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPer
       )(request, messagesApi.preferred(request)).toString
 
       content must include("Manage user enrolments")
+      content must include("""href="#"""")
     }
 
     "must not display the superuser link when the user is not a superuser" in {
@@ -135,11 +146,39 @@ class SearchControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPer
       content must not include "Manage user enrolments"
     }
 
-    "must display the superuser link with a placeholder destination" in {
-      val result = route(app, FakeRequest(GET, url)).value
+    "must redirect to sign in when there is no active session" - {
 
-      status(result) mustBe OK
-      contentAsString(result) must include("""href="#" """.trim)
+      def unauthorisedApplication: Application =
+        new GuiceApplicationBuilder()
+          .overrides(bind[AuthConnector].toInstance(UnauthorisedAuthConnector))
+          .build()
+
+      "for a GET" in {
+        val application = unauthorisedApplication
+
+        running(application) {
+          val request   = FakeRequest(GET, url)
+          val result    = route(application, request).get
+          val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result) mustEqual Some(LoginRedirect.expectedUrl(appConfig, request.uri))
+        }
+      }
+
+      "for a POST" in {
+        val application = unauthorisedApplication
+
+        running(application) {
+          val podReference = application.injector.instanceOf[VerifyStatusService].generateActivePodReference()
+          val request      = FakeRequest(POST, url).withFormUrlEncodedBody("value" -> podReference)
+          val result       = route(application, request).get
+          val appConfig    = application.injector.instanceOf[FrontendAppConfig]
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result) mustEqual Some(LoginRedirect.expectedUrl(appConfig, request.uri))
+        }
+      }
     }
   }
 }

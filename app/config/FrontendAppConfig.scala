@@ -25,6 +25,9 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
 
   val host: String = configuration.get[String]("host")
 
+  val loginUrl: String         = configuration.get[String]("urls.login")
+  val loginContinueUrl: String = configuration.get[String]("urls.loginContinue")
+
   private val contactHost                  = configuration.get[String]("contact-frontend.host")
   private val contactFormServiceIdentifier = "gcc-free-trade-agreement-frontend"
 
