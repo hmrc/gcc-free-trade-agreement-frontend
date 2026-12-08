@@ -16,9 +16,9 @@
 
 package controllers
 
-import forms.SearchFormProvider
 import config.FrontendAppConfig
 import controllers.auth.AuthorisedController
+import forms.SearchFormProvider
 import javax.inject.Inject
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -39,9 +39,11 @@ class SearchController @Inject() (
 
   private val form = formProvider()
 
+  private val isSuperuser = false
+
   def onPageLoad(): Action[AnyContent] = Action.async { implicit request =>
     withAuth {
-      Future.successful(Ok(view(form, None)))
+      Future.successful(Ok(view(form, None, isSuperuser)))
     }
   }
 
@@ -51,7 +53,7 @@ class SearchController @Inject() (
         form
           .bindFromRequest()
           .fold(
-            formWithErrors => BadRequest(view(formWithErrors, None)),
+            formWithErrors => BadRequest(view(formWithErrors, None, isSuperuser)),
             podReference => Redirect(routes.FtaRegistrationController.onPageLoad(Some(podReference)))
           )
       )
