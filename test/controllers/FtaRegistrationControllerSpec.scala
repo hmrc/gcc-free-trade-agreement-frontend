@@ -62,6 +62,8 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
       content must include("1 September 2026")
       content must include("24 April 2026")
       content must not include msg("ftaRegistration.history.none")
+      content must include("""<caption class="govuk-table__caption govuk-table__caption--m">""")
+      content must not include s"""<h2 class="govuk-heading-m">${msg("ftaRegistration.history.heading")}</h2>"""
     }
 
     "must show an inactive exporter with only two summary rows" in {
@@ -73,6 +75,8 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
       content must include(msg("ftaRegistration.status.inactive"))
       "govuk-summary-list__key".r.findAllIn(content).length mustEqual 2
       content must include("31 March 2025")
+      content must include("""<caption class="govuk-table__caption govuk-table__caption--m">""")
+      content must not include s"""<h2 class="govuk-heading-m">${msg("ftaRegistration.history.heading")}</h2>"""
     }
 
     "must show an active exporter with no registration history" in {
@@ -82,6 +86,8 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
       content must include(msg("ftaRegistration.history.none"))
       content must include(msg("ftaRegistration.searchAnother"))
       content must include(s"""href="${routes.SearchController.onPageLoad().url}"""")
+      content must include(s"""<h2 class="govuk-heading-m">${msg("ftaRegistration.history.heading")}</h2>""")
+      content must not include "<caption"
     }
 
     "must put the POD number in the page title" in {

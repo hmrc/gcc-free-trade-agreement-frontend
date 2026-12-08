@@ -30,53 +30,55 @@
         SummaryListRowViewModel(
             KeyViewModel(Text(messages("ftaRegistration.companyName"))),
             ValueViewModel(Text(details.companyName))
+        ),
+        SummaryListRowViewModel(
+            KeyViewModel(Text(messages("ftaRegistration.status"))),
+            ValueViewModel(Text(messages(
+                if (details.isActive) "ftaRegistration.status.active" else "ftaRegistration.status.inactive"
+            )))
+        )
+    )
+    val dates = (details.activeFrom, details.activeUntil) match {
+        case (Some(from), Some(until)) => Seq(
+            SummaryListRowViewModel(
+                KeyViewModel(Text(messages("ftaRegistration.activeFrom"))),
+                ValueViewModel(Text(from))
             ),
             SummaryListRowViewModel(
-                KeyViewModel(Text(messages("ftaRegistration.status"))),
-                ValueViewModel(Text(messages(
-                    if (details.isActive) "ftaRegistration.status.active" else "ftaRegistration.status.inactive"
-                )))
+                KeyViewModel(Text(messages("ftaRegistration.activeUntil"))),
+                ValueViewModel(Text(until))
             )
         )
-        val dates = (details.activeFrom, details.activeUntil) match {
-            case (Some(from), Some(until)) => Seq(
-                SummaryListRowViewModel(
-                    KeyViewModel(Text(messages("ftaRegistration.activeFrom"))),
-                    ValueViewModel(Text(from))
-                ),
-                SummaryListRowViewModel(
-                    KeyViewModel(Text(messages("ftaRegistration.activeUntil"))),
-                    ValueViewModel(Text(until))
-                )
-            )
-            case _ => Seq.empty
-        }
-        base ++ dates
+        case _ => Seq.empty
+    }
+    base ++ dates
 }
 
 @layout(pageTitle = titleNoForm(messages("ftaRegistration.title", details.podNumber))) {
     <h1 class="govuk-heading-xl">@messages("ftaRegistration.heading", details.podNumber)</h1>
 
-        @govukSummaryList(SummaryListViewModel(summaryRows))
+    @govukSummaryList(SummaryListViewModel(summaryRows))
 
-        <h2 class="govuk-heading-m">@messages("ftaRegistration.history.heading")</h2>
-
-        @if(details.history.nonEmpty) {
-            @govukTable(Table(
-                head = Some(Seq(
-                    HeadCell(content = Text(messages("ftaRegistration.activeFrom"))),
-                    HeadCell(content = Text(messages("ftaRegistration.activeUntil")))
-                )),
-                rows = details.history.map { row =>
-                    Seq(
-                        TableRow(content = Text(row.activeFrom)),
-                        TableRow(content = Text(row.activeUntil))
-                    )
-                }
-            ))
+    @if(details.history.nonEmpty) {
+        @govukTable(Table(
+            caption        = Some(messages("ftaRegistration.history.heading")),
+            captionClasses = "govuk-table__caption--m",
+            head = Some(Seq(
+                HeadCell(content = Text(messages("ftaRegistration.activeFrom"))),
+                HeadCell(content = Text(messages("ftaRegistration.activeUntil")))
+            )),
+            rows = details.history.map { row =>
+                Seq(
+                    TableRow(content = Text(row.activeFrom)),
+                    TableRow(content = Text(row.activeUntil))
+                )
+            }
+        ))
     } else {
+        <h2 class="govuk-heading-m">@messages("ftaRegistration.history.heading")</h2>
         <p class="govuk-body">@messages("ftaRegistration.history.none")</p>
     }
+
     <p class="govuk-body">
         <a class="govuk-link" href="@routes.SearchController.onPageLoad()">@messages("ftaRegistration.searchAnother")</a>
     </p>
