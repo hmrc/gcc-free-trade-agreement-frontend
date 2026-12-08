@@ -16,15 +16,26 @@
 
 package controllers
 
+import base.{AuthorisedAuthConnector, LoginRedirect, UnauthorisedAuthConnector}
+import config.FrontendAppConfig
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.Application
 import play.api.i18n.{Lang, MessagesApi}
+import play.api.inject.bind
+import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.VerifyStatusService
+import uk.gov.hmrc.auth.core.AuthConnector
 
 class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPerSuite {
+
+  override def fakeApplication(): Application =
+    GuiceApplicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+      .build()
 
   private lazy val service     = app.injector.instanceOf[VerifyStatusService]
   private lazy val messagesApi = app.injector.instanceOf[MessagesApi]
@@ -70,7 +81,7 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
 
       content must include(msg("ftaRegistration.history.none"))
       content must include(msg("ftaRegistration.searchAnother"))
-      content must include(s"""href="${routes.SearchController.onPageLoad().url}""")
+      content must include(s"""href="${routes.SearchController.onPageLoad().url}"""")
     }
 
     "must put the POD number in the page title" in {
@@ -138,6 +149,22 @@ class FtaRegistrationControllerSpec extends AnyFreeSpec with Matchers with Guice
 
       content must include(label)
       content.split(label, -1).length - 1 mustEqual 1
+    }
+
+    "must redirect to sign in, preserving the searched POD, when there is no active session" in {
+      val application = GuiceApplicationBuilder()
+        .overrides(bind[AuthConnector].toInstance(UnauthorisedAuthConnector))
+        .build()
+
+      running(application) {
+        val appConfig    = application.injector.instanceOf[FrontendAppConfig]
+        val podReference = application.injector.instanceOf[VerifyStatusService].generateActivePodReference()
+        val request      = FakeRequest(GET, routes.FtaRegistrationController.onPageLoad(Some(podReference)).url)
+        val result       = route(application, request).get
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).get mustEqual LoginRedirect.expectedUrl(appConfig, request.uri)
+      }
     }
   }
 }

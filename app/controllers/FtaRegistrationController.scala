@@ -16,29 +16,38 @@
 
 package controllers
 
+import config.FrontendAppConfig
+import controllers.auth.AuthorisedController
 import javax.inject.Inject
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import services.VerifyStatusService
-import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import uk.gov.hmrc.auth.core.AuthConnector
 import viewmodels.FtaRegistrationViewModel
 import views.html.FtaRegistrationView
+
+import scala.concurrent.{ExecutionContext, Future}
 
 class FtaRegistrationController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: FtaRegistrationView,
-  verifyStatusService: VerifyStatusService
-) extends FrontendBaseController
+  verifyStatusService: VerifyStatusService,
+  val authConnector: AuthConnector,
+  val appConfig: FrontendAppConfig
+)(implicit ec: ExecutionContext)
+    extends AuthorisedController
     with I18nSupport {
 
-  def onPageLoad(pod: Option[String]): Action[AnyContent] = Action { implicit request =>
-    val details = pod.flatMap { podReference =>
-      FtaRegistrationViewModel.fromResponse(verifyStatusService.verifyStatus(podReference))
-    }
+  def onPageLoad(pod: Option[String]): Action[AnyContent] = Action.async { implicit request =>
+    withAuth {
+      val details = pod.flatMap { podReference =>
+        FtaRegistrationViewModel.fromResponse(verifyStatusService.verifyStatus(podReference))
+      }
 
-    details match {
-      case Some(exporter) => Ok(view(exporter, isSuperuser = false))
-      case None           => Redirect(routes.PodNotFoundController.onPageLoad(pod))
+      Future.successful(details match {
+        case Some(exporter) => Ok(view(exporter, isSuperuser = false))
+        case None           => Redirect(routes.PodNotFoundController.onPageLoad(pod))
+      })
     }
   }
 }

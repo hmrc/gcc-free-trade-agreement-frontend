@@ -16,9 +16,12 @@
 
 package controllers
 
-import base.SpecBase
+import base.{AuthorisedAuthConnector, LoginRedirect, SpecBase, UnauthorisedAuthConnector}
+import config.FrontendAppConfig
+import play.api.inject.bind
 import play.api.test.FakeRequest
 import play.api.test.Helpers._
+import uk.gov.hmrc.auth.core.AuthConnector
 import views.html.IndexView
 
 class IndexControllerSpec extends SpecBase {
@@ -27,7 +30,9 @@ class IndexControllerSpec extends SpecBase {
 
     "must return OK and the correct view for a GET" in {
 
-      val application = applicationBuilder().build()
+      val application = applicationBuilder()
+        .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+        .build()
 
       running(application) {
         val request = FakeRequest(GET, routes.IndexController.onPageLoad().url)
@@ -40,6 +45,24 @@ class IndexControllerSpec extends SpecBase {
 
         contentAsString(result) mustEqual view()(request, messages(application)).toString
       }
+    }
+  }
+
+  "must redirect to sign in when there is no active session" in {
+
+    val application = applicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(UnauthorisedAuthConnector))
+      .build()
+
+    running(application) {
+      val request = FakeRequest(GET, routes.IndexController.onPageLoad().url)
+
+      val result = route(application, request).value
+
+      val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual LoginRedirect.expectedUrl(appConfig, request.uri)
     }
   }
 }

@@ -16,15 +16,26 @@
 
 package controllers
 
+import base.{AuthorisedAuthConnector, LoginRedirect, UnauthorisedAuthConnector}
+import config.FrontendAppConfig
 import org.scalatest.freespec.AnyFreeSpec
 import org.scalatest.matchers.must.Matchers
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.Application
 import play.api.i18n.{Lang, MessagesApi}
+import play.api.inject.bind
+import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import services.VerifyStatusService
+import uk.gov.hmrc.auth.core.AuthConnector
 
 class SearchControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPerSuite {
+
+  override def fakeApplication(): Application =
+    new GuiceApplicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+      .build()
 
   private val url = routes.SearchController.onPageLoad().url
 
@@ -72,6 +83,41 @@ class SearchControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPer
       contentAsString(result) must include(
         errorText.replace("'", "&#x27;")
       )
+    }
+
+    "must redirect to sign in when there is no active session" - {
+
+      def unauthorisedApplication: Application =
+        new GuiceApplicationBuilder()
+          .overrides(bind[AuthConnector].toInstance(UnauthorisedAuthConnector))
+          .build()
+
+      "for a GET" in {
+        val application = unauthorisedApplication
+
+        running(application) {
+          val request   = FakeRequest(GET, url)
+          val result    = route(application, request).get
+          val appConfig = application.injector.instanceOf[FrontendAppConfig]
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result) mustEqual Some(LoginRedirect.expectedUrl(appConfig, request.uri))
+        }
+      }
+
+      "for a POST" in {
+        val application = unauthorisedApplication
+
+        running(application) {
+          val podReference = application.injector.instanceOf[VerifyStatusService].generateActivePodReference()
+          val request      = FakeRequest(POST, url).withFormUrlEncodedBody("value" -> podReference)
+          val result       = route(application, request).get
+          val appConfig    = application.injector.instanceOf[FrontendAppConfig]
+
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result) mustEqual Some(LoginRedirect.expectedUrl(appConfig, request.uri))
+        }
+      }
     }
   }
 }
