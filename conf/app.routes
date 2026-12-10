@@ -9,4 +9,5 @@ GET         /assets/*file                     controllers.Assets.versioned(path=
 GET        /search-pod-number                       controllers.SearchController.onPageLoad()
 POST       /search-pod-number                       controllers.SearchController.onSubmit()
 
-GET        /ftaRegistration                       controllers.FtaRegistrationController.onPageLoad(podReference: Option[String] ?= None)
+GET        /exporter-details        controllers.FtaRegistrationController.onPageLoad(pod: Option[String])
+GET        /pod-not-found           controllers.PodNotFoundController.onPageLoad(pod: Option[String])

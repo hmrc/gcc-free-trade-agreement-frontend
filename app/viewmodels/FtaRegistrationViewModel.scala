@@ -16,19 +16,63 @@
 
 package viewmodels
 
+import models.{RegistrationValidityPeriod, VerifyStatusResponse}
+import play.api.i18n.Messages
+
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+case class RegistrationHistoryRow(activeFrom: String, activeUntil: String)
+
 case class FtaRegistrationViewModel(
   podNumber: String,
-  matchFound: Boolean,
-  noMatchReason: Option[String],
-  companyName: Option[String],
-  status: Option[String],
+  companyName: String,
+  isActive: Boolean,
   activeFrom: Option[String],
   activeUntil: Option[String],
-  validityPeriods: Seq[RegistrationValidityPeriodViewModel]
+  history: Seq[RegistrationHistoryRow]
 )
 
-case class RegistrationValidityPeriodViewModel(
-  status: String,
-  validFrom: String,
-  validTo: String
-)
+object FtaRegistrationViewModel {
+
+  private val openEnded = LocalDate.of(9999, 12, 31)
+
+  def fromResponse(response: VerifyStatusResponse)(implicit messages: Messages): Option[FtaRegistrationViewModel] =
+    if (!response.matchFound) {
+      None
+    } else {
+      for {
+        pod     <- response.podReference
+        company <- response.exporterCompanyName
+      } yield {
+        val formatter = DateTimeFormatter.ofPattern("d MMMM yyyy", messages.lang.locale)
+
+        def formatStart(date: String): String = LocalDate.parse(date).format(formatter)
+
+        def formatEnd(date: Option[String]): String =
+          date.map(LocalDate.parse) match {
+            case Some(d) if d != openEnded => d.format(formatter)
+            case _                         => messages("ftaRegistration.noEndDate")
+          }
+
+        val validPeriods = response.registrationValidityPeriods
+          .collect { case RegistrationValidityPeriod("VALID", from, to) => (from, to) }
+          .sortBy(_._1)
+
+        val isActive = response.currentRegistrationStatus.contains("VALID")
+
+        val (current, past) =
+          if (isActive) (validPeriods.lastOption, validPeriods.dropRight(1))
+          else (None, validPeriods)
+
+        FtaRegistrationViewModel(
+          podNumber = pod,
+          companyName = company,
+          isActive = isActive,
+          activeFrom = current.map { case (from, _) => formatStart(from) },
+          activeUntil = current.map { case (_, to) => formatEnd(to) },
+          history = past.map { case (from, to) => RegistrationHistoryRow(formatStart(from), formatEnd(to)) }
+        )
+      }
+    }
+}
