@@ -58,3 +58,11 @@ podNotFound.line2 = Check the POD number on the exporter’s origin declaration 
 podNotFound.searchAgain = Search again
 
 site.manageEnrolments = Manage user enrolments
+
+gccCountry.title = Country
+gccCountry.heading = Country
+gccCountry.country1 = Country1
+gccCountry.country2 = Country2
+gccCountry.checkYourAnswersLabel = Country
+gccCountry.error.required = Select gccCountry
+gccCountry.change.hidden = GccCountry

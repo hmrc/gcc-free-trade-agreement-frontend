@@ -11,3 +11,7 @@ POST       /search-pod-number                       controllers.SearchController
 
 GET        /exporter-details        controllers.FtaRegistrationController.onPageLoad(pod: Option[String])
 GET        /pod-not-found           controllers.PodNotFoundController.onPageLoad(pod: Option[String])
+GET        /gccCountry                        controllers.GccCountryController.onPageLoad(mode: Mode = NormalMode)
+POST       /gccCountry                        controllers.GccCountryController.onSubmit(mode: Mode = NormalMode)
+GET        /changeGccCountry                  controllers.GccCountryController.onPageLoad(mode: Mode = CheckMode)
+POST       /changeGccCountry                  controllers.GccCountryController.onSubmit(mode: Mode = CheckMode)

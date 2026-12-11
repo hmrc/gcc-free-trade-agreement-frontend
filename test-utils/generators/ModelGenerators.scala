@@ -21,3 +21,8 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.{Arbitrary, Gen}
 
 trait ModelGenerators {}
+
+  implicit lazy val arbitraryGccCountry: Arbitrary[GccCountry] =
+    Arbitrary {
+      Gen.oneOf(GccCountry.values.toSeq)
+    }
