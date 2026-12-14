@@ -61,7 +61,7 @@ site.manageEnrolments = Manage user enrolments
 
 gccCountry.title = Country
 gccCountry.heading = Country
-gccCountry.country1 = Country1
-gccCountry.country2 = Country2
+gccCountry.country1 = Country 1
+gccCountry.country2 = Country 2
 gccCountry.checkYourAnswersLabel = Country
-gccCountry.error.required = Select gccCountry
+gccCountry.error.required = Select Country
