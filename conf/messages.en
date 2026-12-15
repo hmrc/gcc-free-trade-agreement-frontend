@@ -58,3 +58,10 @@ podNotFound.line2 = Check the POD number on the exporter’s origin declaration 
 podNotFound.searchAgain = Search again
 
 site.manageEnrolments = Manage user enrolments
+
+datEnrolment.title = datEnrolment
+datEnrolment.heading = datEnrolment
+datEnrolment.checkYourAnswersLabel = datEnrolment
+datEnrolment.error.required = Enter datEnrolment
+datEnrolment.error.length = DatEnrolment must be 100 characters or less
+datEnrolment.change.hidden = DatEnrolment

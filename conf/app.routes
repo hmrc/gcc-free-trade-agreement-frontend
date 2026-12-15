@@ -11,3 +11,7 @@ POST       /search-pod-number                       controllers.SearchController
 
 GET        /exporter-details        controllers.FtaRegistrationController.onPageLoad(pod: Option[String])
 GET        /pod-not-found           controllers.PodNotFoundController.onPageLoad(pod: Option[String])
+GET        /datEnrolment                        controllers.DatEnrolmentController.onPageLoad(mode: Mode = NormalMode)
+POST       /datEnrolment                        controllers.DatEnrolmentController.onSubmit(mode: Mode = NormalMode)
+GET        /changeDatEnrolment                  controllers.DatEnrolmentController.onPageLoad(mode: Mode = CheckMode)
+POST       /changeDatEnrolment                  controllers.DatEnrolmentController.onSubmit(mode: Mode = CheckMode)
