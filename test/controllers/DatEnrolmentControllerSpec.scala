@@ -1,140 +1,90 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package controllers
 
-import base.SpecBase
-import forms.DatEnrolmentFormProvider
-import models.{NormalMode, UserAnswers}
-import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
-import org.scalatestplus.mockito.MockitoSugar
-import pages.DatEnrolmentPage
+import base.{AuthorisedAuthConnector, LoginRedirect, UnauthorisedAuthConnector}
+import config.FrontendAppConfig
+import org.scalatest.freespec.AnyFreeSpec
+import org.scalatest.matchers.must.Matchers
+import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.Application
+import play.api.i18n.{Lang, MessagesApi}
 import play.api.inject.bind
-import play.api.mvc.Call
+import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
-import repositories.SessionRepository
-import views.html.DatEnrolmentView
+import play.api.test.Helpers.*
+import uk.gov.hmrc.auth.core.AuthConnector
 
-import scala.concurrent.Future
+class DatEnrolmentControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAppPerSuite {
 
-class DatEnrolmentControllerSpec extends SpecBase with MockitoSugar {
+  override def fakeApplication(): Application =
+    GuiceApplicationBuilder()
+      .overrides(bind[AuthConnector].toInstance(AuthorisedAuthConnector))
+      .build()
 
-  def onwardRoute = Call("GET", "/foo")
+  private lazy val messagesApi = app.injector.instanceOf[MessagesApi]
 
-  val formProvider = new DatEnrolmentFormProvider()
-  val form = formProvider()
+  private def msg(key: String, args: Any*): String = messagesApi(key, args*)(Lang.defaultLang)
 
-  lazy val datEnrolmentRoute = routes.DatEnrolmentController.onPageLoad(NormalMode).url
+  private lazy val url = routes.DatEnrolmentController.onPageLoad().url
 
   "DatEnrolment Controller" - {
 
-    "must return OK and the correct view for a GET" in {
+    "must show the page with an input and a submit button" in {
+      val result  = route(app, FakeRequest(GET, url)).get
+      val content = contentAsString(result)
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
-
-      running(application) {
-        val request = FakeRequest(GET, datEnrolmentRoute)
-
-        val result = route(application, request).value
-
-        val view = application.injector.instanceOf[DatEnrolmentView]
-
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
-      }
+      status(result) mustEqual OK
+      content must include(msg("datEnrolment.heading"))
+      content must include("govuk-input")
+      content must include("<button")
+      content must not include "datEnrolment."
     }
 
-    "must populate the view correctly on a GET when the question has previously been answered" in {
+    "must redirect when an alphanumeric DAT number is submitted" in {
+      val request = FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "AC-SA-8M3-K9P")
+      val result  = route(app, request).get
 
-      val userAnswers = UserAnswers(userAnswersId).set(DatEnrolmentPage, "answer").success.value
-
-      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
-
-      running(application) {
-        val request = FakeRequest(GET, datEnrolmentRoute)
-
-        val view = application.injector.instanceOf[DatEnrolmentView]
-
-        val result = route(application, request).value
-
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill("answer"), NormalMode)(request, messages(application)).toString
-      }
+      status(result) mustEqual SEE_OTHER
     }
 
-    "must redirect to the next page when valid data is submitted" in {
+    "must return a bad request with an error summary and message when nothing is entered" in {
+      val request = FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "")
+      val result  = route(app, request).get
+      val content = contentAsString(result)
 
-      val mockSessionRepository = mock[SessionRepository]
+      status(result) mustEqual BAD_REQUEST
+      content must include("govuk-error-summary")
+      content must include("govuk-error-message")
+      content must include(msg("datEnrolment.error.required"))
+    }
 
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-
-      val application =
-        applicationBuilder(userAnswers = Some(emptyUserAnswers))
-          .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-            bind[SessionRepository].toInstance(mockSessionRepository)
-          )
-          .build()
+    "must redirect to sign in when there is no active session" in {
+      val application = GuiceApplicationBuilder()
+        .overrides(bind[AuthConnector].toInstance(UnauthorisedAuthConnector))
+        .build()
 
       running(application) {
-        val request =
-          FakeRequest(POST, datEnrolmentRoute)
-            .withFormUrlEncodedBody(("value", "answer"))
-
-        val result = route(application, request).value
+        val appConfig = application.injector.instanceOf[FrontendAppConfig]
+        val request   = FakeRequest(GET, url)
+        val result    = route(application, request).get
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual onwardRoute.url
-      }
-    }
-
-    "must return a Bad Request and errors when invalid data is submitted" in {
-
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
-
-      running(application) {
-        val request =
-          FakeRequest(POST, datEnrolmentRoute)
-            .withFormUrlEncodedBody(("value", ""))
-
-        val boundForm = form.bind(Map("value" -> ""))
-
-        val view = application.injector.instanceOf[DatEnrolmentView]
-
-        val result = route(application, request).value
-
-        status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
-      }
-    }
-
-    "must redirect to Journey Recovery for a GET if no existing data is found" in {
-
-      val application = applicationBuilder(userAnswers = None).build()
-
-      running(application) {
-        val request = FakeRequest(GET, datEnrolmentRoute)
-
-        val result = route(application, request).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
-      }
-    }
-
-    "must redirect to Journey Recovery for a POST if no existing data is found" in {
-
-      val application = applicationBuilder(userAnswers = None).build()
-
-      running(application) {
-        val request =
-          FakeRequest(POST, datEnrolmentRoute)
-            .withFormUrlEncodedBody(("value", "answer"))
-
-        val result = route(application, request).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        redirectLocation(result).get mustEqual LoginRedirect.expectedUrl(appConfig, request.uri)
       }
     }
   }
