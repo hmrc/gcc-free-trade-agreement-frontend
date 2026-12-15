@@ -22,8 +22,8 @@ import play.api.data.FormError
 class DatEnrolmentFormProviderSpec extends StringFieldBehaviours {
 
   val requiredKey = "datEnrolment.error.required"
-  val lengthKey = "datEnrolment.error.length"
-  val maxLength = 100
+  val lengthKey   = "datEnrolment.error.length"
+  val maxLength   = 100
 
   val form = new DatEnrolmentFormProvider()()
 

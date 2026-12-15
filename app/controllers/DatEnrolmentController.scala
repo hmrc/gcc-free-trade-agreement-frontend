@@ -28,13 +28,15 @@ import views.html.DatEnrolmentView
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class DatEnrolmentController @Inject()(
-                                        val controllerComponents: MessagesControllerComponents,
-                                        formProvider: DatEnrolmentFormProvider,
-                                        view: DatEnrolmentView,
-                                        val authConnector: AuthConnector,
-                                        val appConfig: FrontendAppConfig
-                                    )(implicit ec: ExecutionContext) extends AuthorisedController with I18nSupport {
+class DatEnrolmentController @Inject() (
+  val controllerComponents: MessagesControllerComponents,
+  formProvider: DatEnrolmentFormProvider,
+  view: DatEnrolmentView,
+  val authConnector: AuthConnector,
+  val appConfig: FrontendAppConfig
+)(implicit ec: ExecutionContext)
+    extends AuthorisedController
+    with I18nSupport {
 
   private val form = formProvider()
 
@@ -47,10 +49,12 @@ class DatEnrolmentController @Inject()(
   def onSubmit(): Action[AnyContent] = Action.async { implicit request =>
     withAuth {
       Future.successful(
-        form.bindFromRequest().fold(
-          formWithErrors => BadRequest(view(formWithErrors)),
-          _ => Redirect(routes.SearchController.onPageLoad())
-        )
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => BadRequest(view(formWithErrors)),
+            _ => Redirect(routes.SearchController.onPageLoad())
+          )
       )
     }
   }
