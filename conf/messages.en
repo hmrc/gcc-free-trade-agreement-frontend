@@ -59,9 +59,9 @@ podNotFound.searchAgain = Search again
 
 site.manageEnrolments = Manage user enrolments
 
-datEnrolment.title = datEnrolment
-datEnrolment.heading = datEnrolment
+datEnrolment.title = DAT Enrolment
+datEnrolment.heading = DAT Enrolment
 datEnrolment.checkYourAnswersLabel = datEnrolment
-datEnrolment.error.required = Enter datEnrolment
+datEnrolment.error.required = Enter DAT
 datEnrolment.error.length = DatEnrolment must be 100 characters or less
 datEnrolment.change.hidden = DatEnrolment
