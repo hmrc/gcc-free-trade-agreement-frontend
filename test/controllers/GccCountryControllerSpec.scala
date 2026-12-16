@@ -98,7 +98,7 @@ class GccCountryControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAp
 
     "must redirect to the DAT enrolment page when a valid country is submitted" in {
       val request = FakeRequest(POST, url).withFormUrlEncodedBody("value" -> GccCountry.values.head.toString)
-      val result = route(app, request).get
+      val result  = route(app, request).get
 
       status(result) mustEqual SEE_OTHER
       redirectLocation(result) mustEqual Some(routes.DatEnrolmentController.onPageLoad().url)
@@ -106,7 +106,7 @@ class GccCountryControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAp
 
     "must not redirect when nothing is selected" in {
       val request = FakeRequest(POST, url).withFormUrlEncodedBody()
-      val result = route(app, request).get
+      val result  = route(app, request).get
 
       status(result) mustEqual BAD_REQUEST
       redirectLocation(result) mustEqual None
