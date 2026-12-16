@@ -87,5 +87,15 @@ class DatEnrolmentControllerSpec extends AnyFreeSpec with Matchers with GuiceOne
         redirectLocation(result).get mustEqual LoginRedirect.expectedUrl(appConfig, request.uri)
       }
     }
+
+    "must return a bad request with the format error when the DAT number is not in the correct format" in {
+      val request = FakeRequest(POST, url).withFormUrlEncodedBody("value" -> "random")
+      val result  = route(app, request).get
+      val content = contentAsString(result)
+
+      status(result) mustEqual BAD_REQUEST
+      content must include("govuk-error-summary")
+      content must include(msg("datEnrolment.error.invalid"))
+    }
   }
 }

@@ -70,5 +70,5 @@ datEnrolment.title = DAT Enrolment
 datEnrolment.heading = DAT Enrolment
 datEnrolment.checkYourAnswersLabel = datEnrolment
 datEnrolment.error.required = Enter DAT
-datEnrolment.error.length = DatEnrolment must be 100 characters or less
+datEnrolment.error.invalid = Use correct DAT format
 datEnrolment.change.hidden = DatEnrolment
