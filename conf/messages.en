@@ -65,3 +65,10 @@ gccCountry.country1 = Country 1
 gccCountry.country2 = Country 2
 gccCountry.checkYourAnswersLabel = Country
 gccCountry.error.required = Select Country
+
+datEnrolment.title = DAT Enrolment
+datEnrolment.heading = DAT Enrolment
+datEnrolment.checkYourAnswersLabel = datEnrolment
+datEnrolment.error.required = Enter DAT
+datEnrolment.error.invalid = Use correct DAT format
+datEnrolment.change.hidden = DatEnrolment
