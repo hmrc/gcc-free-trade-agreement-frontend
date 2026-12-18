@@ -66,9 +66,9 @@ gccCountry.country2 = Country 2
 gccCountry.checkYourAnswersLabel = Country
 gccCountry.error.required = Select Country
 
-datEnrolment.title = DAT Enrolment
-datEnrolment.heading = DAT Enrolment
+datEnrolment.title = Enter the activation code
+datEnrolment.heading = Enter the activation code
+datEnrolment.hint = You can find the code in the email HMRC sent you to setup your access, for example: AC-SA-8M3-K9P
 datEnrolment.checkYourAnswersLabel = datEnrolment
 datEnrolment.error.required = Enter the activation code
 datEnrolment.error.invalid = Enter an activation code starting with AC followed by 8 characters
-datEnrolment.change.hidden = DatEnrolment

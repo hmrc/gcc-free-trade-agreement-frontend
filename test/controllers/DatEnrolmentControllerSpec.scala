@@ -97,5 +97,14 @@ class DatEnrolmentControllerSpec extends AnyFreeSpec with Matchers with GuiceOne
       content must include("govuk-error-summary")
       content must include(msg("datEnrolment.error.invalid"))
     }
+
+    "must show the hint text" in {
+      val content = contentAsString(route(app, FakeRequest(GET, url)).get)
+      content must include("govuk-hint")
+    }
+
+    "must be served at the enter activation code URL" in {
+      url must endWith("/enter-activation-code")
+    }
   }
 }

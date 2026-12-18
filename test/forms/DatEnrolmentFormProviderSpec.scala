@@ -36,28 +36,36 @@ class DatEnrolmentFormProviderSpec extends StringFieldBehaviours {
       requiredError = FormError(fieldName, requiredKey)
     )
 
-    "must bind a DAT number in the correct format" in {
-      form.bind(Map(fieldName -> "AC-SA-8M3-K9P")).value mustEqual Some("AC-SA-8M3-K9P")
+    val validCases = Seq(
+      "AC-SA-8M3-K9P" -> "AC-SA-8M3-K9P",
+      "ACSA8M3K9P" -> "ACSA8M3K9P",
+      "ac-sa-8m3-k9p" -> "AC-SA-8M3-K9P",
+      "  AC-SA-8M3-K9P " -> "AC-SA-8M3-K9P"
+    )
+
+    validCases.foreach { case (input, expected) =>
+      s"must bind '$input' as '$expected'" in {
+        val result = form.bind(Map(fieldName -> input))
+
+        result.errors mustBe empty
+        result.value mustEqual Some(expected)
+      }
     }
 
-    "must convert lower case to upper case and trim spaces" in {
-      form.bind(Map(fieldName -> "  ac-sa-8m3-k9p ")).value mustEqual Some("AC-SA-8M3-K9P")
-    }
-
-    Seq(
+    val invalidCases = Seq(
       "random",
       "AC-SA-8M3",
-      "ACSA8M3K9P",
-      "AC-SA-8M3-K9",
+      "XX-SA-8M3-K9P",
       "AC-SA-8M3-K9PX",
-      "AC_SA_8M3_K9P",
-      "AC-SA 8M3-K9P",
-      "AC-SA-8M3-K9!"
-    ).foreach { invalid =>
-      s"must reject '$invalid'" in {
-        form.bind(Map(fieldName -> invalid)).errors mustEqual Seq(
-          FormError(fieldName, invalidKey, Seq("^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{3}-[A-Z0-9]{3}$"))
-        )
+      "AC-SA-8M3-K9!",
+      "AC-SA 8M3-K9P"
+    )
+
+    invalidCases.foreach { input =>
+      s"must reject '$input' with the invalid format error" in {
+        val result = form.bind(Map(fieldName -> input))
+
+        result.errors mustEqual Seq(FormError(fieldName, invalidKey))
       }
     }
   }

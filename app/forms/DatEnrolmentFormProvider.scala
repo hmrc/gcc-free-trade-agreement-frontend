@@ -28,7 +28,8 @@ class DatEnrolmentFormProvider @Inject() extends Mappings {
       "value" -> text("datEnrolment.error.required")
         .transform[String](_.trim.toUpperCase, identity)
         .verifying(
-          regexp("^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{3}-[A-Z0-9]{3}$", "datEnrolment.error.invalid")
+          "datEnrolment.error.invalid",
+          value => value.replaceAll("-", "").matches("^AC[A-Z0-9]{8}$")
         )
     )
 }
