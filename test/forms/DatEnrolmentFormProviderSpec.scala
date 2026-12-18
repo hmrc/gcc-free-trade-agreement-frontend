@@ -37,10 +37,13 @@ class DatEnrolmentFormProviderSpec extends StringFieldBehaviours {
     )
 
     val validCases = Seq(
-      "AC-SA-8M3-K9P" -> "AC-SA-8M3-K9P",
-      "ACSA8M3K9P" -> "ACSA8M3K9P",
-      "ac-sa-8m3-k9p" -> "AC-SA-8M3-K9P",
-      "  AC-SA-8M3-K9P " -> "AC-SA-8M3-K9P"
+      "AC-SA-8M3-K9P"    -> "AC-SA-8M3-K9P",
+      "ACSA8M3K9P"       -> "AC-SA-8M3-K9P",
+      "AC SA 8M3 K9P"    -> "AC-SA-8M3-K9P",
+      "AC-SA 8M3 K9P"    -> "AC-SA-8M3-K9P",
+      "ac sa 8m3 k9p"    -> "AC-SA-8M3-K9P",
+      "  AC-SA-8M3-K9P " -> "AC-SA-8M3-K9P",
+      "AC\u00A0SA8M3K9P" -> "AC-SA-8M3-K9P"
     )
 
     validCases.foreach { case (input, expected) =>
@@ -55,17 +58,17 @@ class DatEnrolmentFormProviderSpec extends StringFieldBehaviours {
     val invalidCases = Seq(
       "random",
       "AC-SA-8M3",
+      "AC SA 8M3",
       "XX-SA-8M3-K9P",
       "AC-SA-8M3-K9PX",
-      "AC-SA-8M3-K9!",
-      "AC-SA 8M3-K9P"
+      "AC-SA-8M3-K9!"
     )
 
     invalidCases.foreach { input =>
       s"must reject '$input' with the invalid format error" in {
         val result = form.bind(Map(fieldName -> input))
 
-        result.errors mustEqual Seq(FormError(fieldName, invalidKey))
+        result.errors.map(e => (e.key, e.message)) mustEqual Seq((fieldName, invalidKey))
       }
     }
   }

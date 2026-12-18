@@ -23,13 +23,20 @@ import play.api.data.Form
 
 class DatEnrolmentFormProvider @Inject() extends Mappings {
 
+  private val Seperators = "[\\s\u00A0\u200B-\u200D\uFEFF-]"
+
+  private def tidy(raw: String): String = {
+    val upper   = raw.trim.toUpperCase
+    val compact = upper.replaceAll(Seperators, "")
+    if (compact.matches("AC[A-z0-9]{8}$"))
+      s"${compact.slice(0, 2)}-${compact.slice(2, 4)}-${compact.slice(4, 7)}-${compact.slice(7, 10)}"
+    else upper
+  }
+
   def apply(): Form[String] =
     Form(
       "value" -> text("datEnrolment.error.required")
-        .transform[String](_.trim.toUpperCase, identity)
-        .verifying(
-          "datEnrolment.error.invalid",
-          value => value.replaceAll("-", "").matches("^AC[A-Z0-9]{8}$")
-        )
+        .transform[String](tidy, identity)
+        .verifying(regexp("^AC-[A-Z0-9]{2}-[A-Z0-9]{3}-[A-Z0-9]{3}$", "datEnrolment.error.invalid"))
     )
 }
