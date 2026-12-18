@@ -28,7 +28,7 @@ class DatEnrolmentFormProvider @Inject() extends Mappings {
   private def tidy(raw: String): String = {
     val upper   = raw.trim.toUpperCase
     val compact = upper.replaceAll(Seperators, "")
-    if (compact.matches("AC[A-z0-9]{8}$"))
+    if (compact.matches("^[A-Z]{2}[A-Z0-9]{8}$"))
       s"${compact.slice(0, 2)}-${compact.slice(2, 4)}-${compact.slice(4, 7)}-${compact.slice(7, 10)}"
     else upper
   }
@@ -37,6 +37,6 @@ class DatEnrolmentFormProvider @Inject() extends Mappings {
     Form(
       "value" -> text("datEnrolment.error.required")
         .transform[String](tidy, identity)
-        .verifying(regexp("^AC-[A-Z0-9]{2}-[A-Z0-9]{3}-[A-Z0-9]{3}$", "datEnrolment.error.invalid"))
+        .verifying(regexp("^[A-Z]{2}-[A-Z0-9]{2}-[A-Z0-9]{3}-[A-Z0-9]{3}$", "datEnrolment.error.invalid"))
     )
 }

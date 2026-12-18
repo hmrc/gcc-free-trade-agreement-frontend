@@ -43,7 +43,9 @@ class DatEnrolmentFormProviderSpec extends StringFieldBehaviours {
       "AC-SA 8M3 K9P"    -> "AC-SA-8M3-K9P",
       "ac sa 8m3 k9p"    -> "AC-SA-8M3-K9P",
       "  AC-SA-8M3-K9P " -> "AC-SA-8M3-K9P",
-      "AC\u00A0SA8M3K9P" -> "AC-SA-8M3-K9P"
+      "AC\u00A0SA8M3K9P" -> "AC-SA-8M3-K9P",
+      "XX-SA-8M3-K9P"    -> "XX-SA-8M3-K9P",
+      "qa sa 8m3 k9p"    -> "QA-SA-8M3-K9P"
     )
 
     validCases.foreach { case (input, expected) =>
@@ -59,9 +61,10 @@ class DatEnrolmentFormProviderSpec extends StringFieldBehaviours {
       "random",
       "AC-SA-8M3",
       "AC SA 8M3",
-      "XX-SA-8M3-K9P",
       "AC-SA-8M3-K9PX",
-      "AC-SA-8M3-K9!"
+      "AC-SA-8M3-K9!",
+      "12-SA-8M3-K9P",
+      "A-SA-8M3-K9P"
     )
 
     invalidCases.foreach { input =>
