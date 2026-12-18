@@ -16,5 +16,5 @@ GET        /country                        controllers.GccCountryController.onPa
 POST       /country                        controllers.GccCountryController.onSubmit()
 
 
-GET        /dat-enrolment                        controllers.DatEnrolmentController.onPageLoad()
-POST       /dat-enrolment                        controllers.DatEnrolmentController.onSubmit()
+GET        /enter-activation-code                controllers.DatEnrolmentController.onPageLoad()
+POST       /enter-activation-code                controllers.DatEnrolmentController.onSubmit()
