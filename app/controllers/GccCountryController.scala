@@ -52,7 +52,7 @@ class GccCountryController @Inject() (
           .bindFromRequest()
           .fold(
             formwithErrors => BadRequest(view(formwithErrors)),
-            _ => Redirect(routes.SearchController.onPageLoad())
+            _ => Redirect(routes.DatEnrolmentController.onPageLoad())
           )
       )
     }
