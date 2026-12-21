@@ -59,12 +59,16 @@ podNotFound.searchAgain = Search again
 
 site.manageEnrolments = Manage user enrolments
 
-gccCountry.title = Country
-gccCountry.heading = Country
-gccCountry.country1 = Country 1
-gccCountry.country2 = Country 2
+gccCountry.title = Which country do you represent?
+gccCountry.heading = Which country do you represent?
+gccCountry.bahrain = Bahrain
+gccCountry.kuwait = Kuwait
+gccCountry.oman = Oman
+gccCountry.qatar = Qatar
+gccCountry.saudi-arabia = Saudi Arabia
+gccCountry.united-arab-emirates = United Arab Emirates
 gccCountry.checkYourAnswersLabel = Country
-gccCountry.error.required = Select Country
+gccCountry.error.required = Select the country you represent
 
 datEnrolment.title = DAT Enrolment
 datEnrolment.heading = DAT Enrolment

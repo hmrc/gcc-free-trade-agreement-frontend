@@ -51,6 +51,12 @@ class GccCountryControllerSpec extends AnyFreeSpec with Matchers with GuiceOneAp
 
       status(result) mustEqual OK
       content must include(msg("gccCountry.heading"))
+      content must include("Bahrain")
+      content must include("Kuwait")
+      content must include("Oman")
+      content must include("Qatar")
+      content must include("Saudi Arabia")
+      content must include("United Arab Emirates")
       """type="radio"""".r.findAllIn(content).length mustEqual GccCountry.values.size
       content must not include "checked"
       content must not include "gccCountry."
