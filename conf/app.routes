@@ -12,8 +12,8 @@ POST       /search-pod-number                       controllers.SearchController
 GET        /exporter-details        controllers.FtaRegistrationController.onPageLoad(pod: Option[String])
 GET        /pod-not-found           controllers.PodNotFoundController.onPageLoad(pod: Option[String])
 
-GET        /country                        controllers.GccCountryController.onPageLoad()
-POST       /country                        controllers.GccCountryController.onSubmit()
+GET        /which-country-do-you-represent controllers.GccCountryController.onPageLoad()
+POST       /which-country-do-you-represent controllers.GccCountryController.onSubmit()
 
 
 GET        /dat-enrolment                        controllers.DatEnrolmentController.onPageLoad()

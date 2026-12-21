@@ -24,12 +24,20 @@ sealed trait GccCountry
 
 object GccCountry extends Enumerable.Implicits {
 
-  case object Country1 extends WithName("country1") with GccCountry
-  case object Country2 extends WithName("country2") with GccCountry
+  case object Bahrain extends WithName("bahrain") with GccCountry
+  case object Kuwait extends WithName("kuwait") with GccCountry
+  case object Oman extends WithName("oman") with GccCountry
+  case object Qatar extends WithName("qatar") with GccCountry
+  case object SaudiArabia extends WithName("saudi-arabia") with GccCountry
+  case object UnitedArabEmirates extends WithName("united-arab-emirates") with GccCountry
 
   val values: Seq[GccCountry] = Seq(
-    Country1,
-    Country2
+    Bahrain,
+    Kuwait,
+    Oman,
+    Qatar,
+    SaudiArabia,
+    UnitedArabEmirates
   )
 
   def options(implicit messages: Messages): Seq[RadioItem] = values.zipWithIndex.map { case (value, index) =>
